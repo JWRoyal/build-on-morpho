@@ -1,71 +1,79 @@
 # BuildOnMorpho
 
-> The fastest way for developers to build on Morpho protocol.
+> **The developer's shortcut to building on Morpho Protocol.**
 
-**BuildOnMorpho** is an open-source developer toolkit and showcase app for the [Morpho Protocol](https://morpho.org). It provides a live markets dashboard powered by real-time data from the Morpho GraphQL API, plus five production-ready integration templates to jump-start your own Morpho-powered application.
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6.svg)](https://www.typescriptlang.org)
+[![Node.js](https://img.shields.io/badge/Node.js-24-339933.svg)](https://nodejs.org)
+[![pnpm](https://img.shields.io/badge/pnpm-workspace-f69220.svg)](https://pnpm.io)
 
----
+BuildOnMorpho is an **open-source developer toolkit** that puts the Morpho Protocol ecosystem at your fingertips. Explore live on-chain market data, understand how the protocol works end-to-end, and bootstrap your own Morpho-powered application from a set of battle-tested starter templates — all in one place.
 
-## ✨ Features
-
-- **Live Markets Dashboard** — Real-time data for 400+ Morpho markets across Ethereum, Base, Arbitrum, Polygon, and Optimism. Filter by chain, sort by TVL / APY / utilization, and search by token symbol.
-- **Wallet Position Lookup** — Enter any Ethereum address to inspect its active supply, borrow, and collateral positions with health factors.
-- **5 Developer Templates** — Browsable source code and README for each template, ranging from beginner to advanced.
-- **Auto-refresh** — Dashboard data refreshes every 30 seconds without a page reload.
-- **Contract-first API** — OpenAPI spec → Orval codegen → typed React Query hooks and Zod-validated schemas.
+> **⚠️ Disclaimer:** BuildOnMorpho is an independent community project and is **not affiliated with, endorsed by, or associated with Morpho Labs or the Morpho Protocol**. All market data is sourced from the public Morpho GraphQL API. Use at your own discretion.
 
 ---
 
-## 🗂 Templates
+## What's Inside
 
-| Template | Category | Difficulty | Time |
+### 📊 Live Markets Dashboard
+Real-time data across 400+ Morpho markets on Ethereum, Base, Arbitrum, Polygon, and Optimism — updated every 30 seconds without a page reload. Filter by chain, sort by TVL, APY or utilization, and search by token symbol.
+
+### 🔍 Wallet Position Lookup
+Enter any Ethereum address and instantly surface all active supply, borrow, and collateral positions with health factors.
+
+### 🧩 5 Production-Ready Templates
+Each template comes with a full README and browsable source code — from a simple frontend dashboard to a fully automated liquidation bot.
+
+### 🔌 Contract-First API
+An Express 5 proxy server with a typed OpenAPI spec that generates React Query hooks and Zod-validated schemas via Orval codegen. The entire data contract lives in one place.
+
+---
+
+## Templates
+
+| Template | Category | Difficulty | Est. Time |
 |---|---|---|---|
-| **Simple Dashboard** | Frontend | Beginner | 1 hour |
-| **SDK Cookbook** | Backend | Intermediate | 30 min |
-| **TypeScript API Wrapper** | Backend | Intermediate | 1 hour |
-| **Liquidation Bot** | Infrastructure | Advanced | 3 hours |
-| **Market Risk Scanner** | Analytics | Advanced | 2 hours |
+| **Simple Dashboard** | Frontend | 🟢 Beginner | 1 hour |
+| **SDK Cookbook** | Backend | 🟡 Intermediate | 30 min |
+| **TypeScript API Wrapper** | Backend | 🟡 Intermediate | 1 hour |
+| **Liquidation Bot** | Infrastructure | 🔴 Advanced | 3 hours |
+| **Market Risk Scanner** | Analytics | 🔴 Advanced | 2 hours |
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
-### Prerequisites
-
-- [Node.js](https://nodejs.org) 20+
-- [pnpm](https://pnpm.io) 9+
-
-### Installation
+**Prerequisites:** [Node.js](https://nodejs.org) 20+ and [pnpm](https://pnpm.io) 9+
 
 ```bash
-git clone https://github.com/your-org/build-on-morpho.git
+git clone https://github.com/JWRoyal/build-on-morpho.git
 cd build-on-morpho
 pnpm install
 ```
 
-### Development
-
-Run the API server and frontend in two separate terminals:
+Start the API server and frontend in two separate terminals:
 
 ```bash
-# Terminal 1 — API server (port 8080)
+# Terminal 1 — API server
 pnpm --filter @workspace/api-server run dev
 
-# Terminal 2 — Frontend (port 24754)
+# Terminal 2 — Frontend
 pnpm --filter @workspace/build-on-morpho run dev
 ```
 
 Then open [http://localhost:24754](http://localhost:24754).
 
-### Environment Variables
+**Environment variables**
 
 | Variable | Description | Required |
 |---|---|---|
-| `SESSION_SECRET` | Secret for session signing | Yes |
+| `SESSION_SECRET` | Secret used for session signing | ✅ Yes |
 
 ---
 
-## 🏗 Architecture
+## Architecture
+
+The project is a **pnpm monorepo** with a clean separation between the frontend, API server, and shared libraries.
 
 ```
 build-on-morpho/
@@ -73,7 +81,7 @@ build-on-morpho/
 │   ├── api-server/          # Express 5 API + Morpho GraphQL proxy
 │   └── build-on-morpho/     # React + Vite frontend
 ├── lib/
-│   ├── api-spec/            # OpenAPI 3.0 specification (source of truth)
+│   ├── api-spec/            # OpenAPI 3.0 spec — the contract source of truth
 │   ├── api-zod/             # Generated Zod schemas
 │   └── api-client-react/    # Generated React Query hooks
 └── scripts/                 # Utility scripts
@@ -83,13 +91,14 @@ build-on-morpho/
 
 ```
 Browser
-  └─▶ React Query hook (generated)
+  └─▶ React Query hook (generated from OpenAPI spec)
         └─▶ GET /api/morpho/markets
               └─▶ Express route
                     └─▶ POST https://api.morpho.org/graphql
+                          └─▶ Validated + typed JSON response
 ```
 
-The API server acts as a proxy — it forwards queries to the Morpho GraphQL API, validates/transforms the response against Zod schemas, and returns clean typed JSON to the frontend.
+The API server acts as a typed proxy — it forwards queries to the Morpho GraphQL API, validates responses with Zod, and returns clean JSON to the frontend. The client never touches the GraphQL API directly.
 
 ### Tech Stack
 
@@ -97,37 +106,35 @@ The API server acts as a proxy — it forwards queries to the Morpho GraphQL API
 |---|---|
 | Frontend | React 18, Vite, Tailwind CSS v4, shadcn/ui |
 | API | Express 5, TypeScript 5.9, Node.js 24 |
-| Validation | Zod v4, drizzle-zod |
+| Validation | Zod v4 |
 | Codegen | Orval (OpenAPI → React Query + Zod) |
 | Workspace | pnpm workspaces |
 | Build | esbuild (server), Vite (client) |
 
 ---
 
-## 🔌 API Endpoints
+## API Reference
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/api/morpho/markets` | List all markets (filter by `chainId`, sort by `orderBy`) |
-| `GET` | `/api/morpho/markets/stats` | Aggregate protocol stats (TVL, borrow, chain breakdown) |
+| `GET` | `/api/morpho/markets` | List all markets — filter by `chainId`, sort by `orderBy` |
+| `GET` | `/api/morpho/markets/stats` | Aggregate protocol stats: TVL, borrow volume, chain breakdown |
 | `GET` | `/api/morpho/positions/:address` | Active positions for an Ethereum address |
 | `GET` | `/api/templates` | List all developer templates |
-| `GET` | `/api/templates/:slug` | Get template detail (README + source files) |
+| `GET` | `/api/templates/:slug` | Template detail — README + source files |
 | `GET` | `/api/healthz` | Health check |
 
 ---
 
-## 🧑‍💻 Development
+## Development
 
-### Code Generation
-
-After changing the OpenAPI spec in `lib/api-spec/openapi.yaml`, regenerate client code:
+### Regenerate API client (after editing the OpenAPI spec)
 
 ```bash
 pnpm --filter @workspace/api-spec run codegen
 ```
 
-### Type Checking
+### Typecheck
 
 ```bash
 pnpm run typecheck
@@ -141,26 +148,30 @@ pnpm run build
 
 ---
 
-## 🤝 Contributing
+## Contributing
+
+Contributions are welcome — new templates especially appreciated.
 
 1. Fork the repository
 2. Create a feature branch: `git checkout -b feat/my-feature`
-3. Make your changes and ensure `pnpm run typecheck` passes
+3. Ensure `pnpm run typecheck` passes
 4. Open a pull request
-
-All contributions welcome — new templates especially appreciated!
 
 ---
 
-## 📄 License
+## License
 
 MIT — see [LICENSE](LICENSE) for details.
 
 ---
 
-## 🔗 Links
+## Links
 
 - [Morpho Protocol](https://morpho.org)
 - [Morpho Docs](https://docs.morpho.org)
 - [Morpho GraphQL API](https://api.morpho.org/graphql)
-- [Morpho SDK](https://github.com/morpho-org/morpho-ts)
+- [Morpho SDK on GitHub](https://github.com/morpho-org/morpho-ts)
+
+---
+
+*BuildOnMorpho is an independent community project, not affiliated with Morpho Labs.*
