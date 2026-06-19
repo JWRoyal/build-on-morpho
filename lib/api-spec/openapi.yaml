@@ -1,22 +1,25 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: BuildOnMorpho API — proxies Morpho GraphQL and exposes template metadata
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: morpho
+    description: Morpho protocol data
+  - name: templates
+    description: Template metadata
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +27,108 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /morpho/markets:
+    get:
+      operationId: getMorphoMarkets
+      tags: [morpho]
+      summary: Get all Morpho markets
+      parameters:
+        - name: chainId
+          in: query
+          required: false
+          schema:
+            type: ["integer", "null"]
+          description: Filter by chain ID (1=Ethereum, 8453=Base, 137=Polygon, 10=Optimism, 42161=Arbitrum)
+        - name: orderBy
+          in: query
+          required: false
+          schema:
+            type: ["string", "null"]
+          description: Sort field (apy, tvl, utilization)
+      responses:
+        "200":
+          description: List of Morpho markets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MorphoMarket"
+
+  /morpho/markets/stats:
+    get:
+      operationId: getMorphoMarketsStats
+      tags: [morpho]
+      summary: Aggregate stats across all markets
+      responses:
+        "200":
+          description: Aggregate stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MorphoStats"
+
+  /morpho/positions/{address}:
+    get:
+      operationId: getUserPositions
+      tags: [morpho]
+      summary: Get a user's Morpho positions
+      parameters:
+        - name: address
+          in: path
+          required: true
+          schema:
+            type: string
+          description: User wallet address
+      responses:
+        "200":
+          description: User positions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserPosition"
+        "404":
+          description: Address not found
+
+  /templates:
+    get:
+      operationId: listTemplates
+      tags: [templates]
+      summary: List all available templates
+      responses:
+        "200":
+          description: All templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Template"
+
+  /templates/{slug}:
+    get:
+      operationId: getTemplate
+      tags: [templates]
+      summary: Get a single template with full code files
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Template detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TemplateDetail"
+        "404":
+          description: Not found
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +139,212 @@ components:
       required:
         - status
 
+    MorphoMarket:
+      type: object
+      required:
+        - id
+        - chainId
+        - collateralSymbol
+        - loanSymbol
+        - collateralAddress
+        - loanAddress
+        - lltv
+        - supplyApy
+        - borrowApy
+        - utilizationRate
+        - totalSupplyUsd
+        - totalBorrowUsd
+        - tvlUsd
+      properties:
+        id:
+          type: string
+        chainId:
+          type: integer
+        chainName:
+          type: string
+        collateralSymbol:
+          type: string
+        loanSymbol:
+          type: string
+        collateralAddress:
+          type: string
+        loanAddress:
+          type: string
+        lltv:
+          type: number
+          description: Loan-to-value ratio (0-1)
+        supplyApy:
+          type: number
+          description: Supply APY as decimal (e.g. 0.042 = 4.2%)
+        borrowApy:
+          type: number
+          description: Borrow APY as decimal
+        utilizationRate:
+          type: number
+          description: Utilization rate (0-1)
+        totalSupplyUsd:
+          type: number
+        totalBorrowUsd:
+          type: number
+        tvlUsd:
+          type: number
+
+    MorphoStats:
+      type: object
+      required:
+        - totalMarketsCount
+        - totalTvlUsd
+        - totalSupplyUsd
+        - totalBorrowUsd
+        - avgSupplyApy
+        - avgUtilizationRate
+        - chainBreakdown
+      properties:
+        totalMarketsCount:
+          type: integer
+        totalTvlUsd:
+          type: number
+        totalSupplyUsd:
+          type: number
+        totalBorrowUsd:
+          type: number
+        avgSupplyApy:
+          type: number
+        avgUtilizationRate:
+          type: number
+        chainBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChainBreakdown"
+
+    ChainBreakdown:
+      type: object
+      required:
+        - chainId
+        - chainName
+        - marketCount
+        - tvlUsd
+      properties:
+        chainId:
+          type: integer
+        chainName:
+          type: string
+        marketCount:
+          type: integer
+        tvlUsd:
+          type: number
+
+    UserPosition:
+      type: object
+      required:
+        - marketId
+        - collateralSymbol
+        - loanSymbol
+        - supplyAssets
+        - supplyAssetsUsd
+        - borrowAssets
+        - borrowAssetsUsd
+        - healthFactor
+      properties:
+        marketId:
+          type: string
+        collateralSymbol:
+          type: string
+        loanSymbol:
+          type: string
+        supplyAssets:
+          type: string
+          description: Raw supply amount in wei
+        supplyAssetsUsd:
+          type: number
+        borrowAssets:
+          type: string
+          description: Raw borrow amount in wei
+        borrowAssetsUsd:
+          type: number
+        healthFactor:
+          type: ["number", "null"]
+          description: Health factor (null if no borrow)
+        collateralAssets:
+          type: ["string", "null"]
+        collateralAssetsUsd:
+          type: ["number", "null"]
+
+    Template:
+      type: object
+      required:
+        - slug
+        - title
+        - description
+        - setupTime
+        - category
+        - tags
+        - difficulty
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        setupTime:
+          type: string
+        category:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        difficulty:
+          type: string
+          description: beginner | intermediate | advanced
+
+    TemplateDetail:
+      type: object
+      required:
+        - slug
+        - title
+        - description
+        - setupTime
+        - category
+        - tags
+        - difficulty
+        - readme
+        - files
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        setupTime:
+          type: string
+        category:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        difficulty:
+          type: string
+        readme:
+          type: string
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/TemplateFile"
+
+    TemplateFile:
+      type: object
+      required:
+        - path
+        - content
+        - language
+      properties:
+        path:
+          type: string
+        content:
+          type: string
+        language:
+          type: string

@@ -1,0 +1,468 @@
+Create a comprehensive, production-ready TypeScript project called "BuildOnMorpho" — a collection of 5 production-ready integration templates for developers building on Morpho protocol.
+
+## PROJECT OVERVIEW
+
+**Purpose:** Help developers integrate with Morpho faster by providing copy-paste, production-ready templates instead of building from scratch.
+
+**Target Users:** Developers integrating Morpho into their apps, institutions building custom vaults, liquidation bots, data dashboards.
+
+**Tech Stack:**
+- TypeScript (strict mode)
+- React 18+ with Vite (for frontend templates)
+- Node.js 18+ (for backend templates)
+- Tailwind CSS + shadcn/ui (UI components)
+- @morpho-org/morpho-sdk v6.0.1 (official SDK)
+- @morpho-org/blue-sdk (blue-sdk for market interactions)
+- @tanstack/react-query (data fetching)
+- viem + wagmi (wallet connections)
+- GraphQL (Morpho API)
+- Python 3.11+ (for volatility calculations in risk scanner)
+- Pyodide (Python in browser)
+
+## PROJECT STRUCTURE
+
+build-on-morpho/
+  ├── README.md                           # Main repo documentation
+  ├── package.json                        # Root package (workspace)
+  ├── tsconfig.json                       # Root TypeScript config
+  ├── /templates
+  │   ├── simple-dashboard/               # Template 1: Data Dashboard
+  │   │   ├── src/
+  │   │   │   ├── components/
+  │   │   │   │   ├── dashboard/
+  │   │   │   │   │   ├── MarketTable.tsx
+  │   │   │   │   │   ├── MarketCard.tsx
+  │   │   │   │   │   ├── PositionDisplay.tsx
+  │   │   │   │   │   └── ChainFilter.tsx
+  │   │   │   │   ├── ui/
+  │   │   │   │   │   ├── Button.tsx
+  │   │   │   │   │   ├── Card.tsx
+  │   │   │   │   │   ├── Table.tsx
+  │   │   │   │   │   └── Badge.tsx
+  │   │   │   ├── hooks/
+  │   │   │   │   ├── useMorphoMarkets.ts
+  │   │   │   │   ├── useWallet.ts
+  │   │   │   │   └── usePositions.ts
+  │   │   │   ├── lib/
+  │   │   │   │   ├── morphoApi.ts
+  │   │   │   │   ├── sdk.ts
+  │   │   │   │   └── utils.ts
+  │   │   │   ├── types/
+  │   │   │   │   └── morpho.ts
+  │   │   │   ├── App.tsx
+  │   │   │   ├── main.tsx
+  │   │   │   └── index.css
+  │   │   ├── public/
+  │   │   ├── vite.config.ts
+  │   │   ├── tsconfig.json
+  │   │   ├── package.json
+  │   │   └── README.md                   # Template-specific docs
+  │   │
+  │   ├── sdk-examples/                   # Template 2: SDK Cookbook
+  │   │   ├── examples/
+  │   │   │   ├── deposit.ts
+  │   │   │   ├── withdraw.ts
+  │   │   │   ├── borrow.ts
+  │   │   │   ├── repay.ts
+  │   │   │   ├── createMarket.ts
+  │   │   │   ├── simulateLiquidation.ts
+  │   │   │   ├── bundleLiquidations.ts
+  │   │   │   ├── getMarketData.ts
+  │   │   │   ├── getUserPositions.ts
+  │   │   │   ├── createVault.ts
+  │   │   │   ├── depositToVault.ts
+  │   │   │   └── withdrawFromVault.ts
+  │   │   ├── tests/
+  │   │   │   ├── deposit.test.ts
+  │   │   │   ├── withdraw.test.ts
+  │   │   │   └── simulateLiquidation.test.ts
+  │   │   ├── package.json
+  │   │   ├── tsconfig.json
+  │   │   └── README.md                   # Usage guide + examples
+  │   │
+  │   ├── api-wrapper/                    # Template 3: TypeScript API Wrapper
+  │   │   ├── src/
+  │   │   │   ├── index.ts
+  │   │   │   ├── MorphoApi.ts
+  │   │   │   ├── types.ts
+  │   │   │   ├── queries/
+  │   │   │   │   ├── markets.ts
+  │   │   │   │   ├── vaults.ts
+  │   │   │   │   ├── positions.ts
+  │   │   │   │   └── liquidations.ts
+  │   │   │   └── utils/
+  │   │   │       ├── caching.ts
+  │   │   │       └── retries.ts
+  │   │   ├── tests/
+  │   │   │   ├── MorphoApi.test.ts
+  │   │   │   └── caching.test.ts
+  │   │   ├── package.json
+  │   │   ├── tsconfig.json
+  │   │   └── README.md                   # API documentation
+  │   │
+  │   ├── liquidation-bot/                # Template 4: Production Liquidation Bot
+  │   │   ├── src/
+  │   │   │   ├── index.ts
+  │   │   │   ├── bot/
+  │   │   │   │   ├── Monitor.ts
+  │   │   │   │   ├── Liquidator.ts
+  │   │   │   │   └── Simulator.ts
+  │   │   │   ├── alerts/
+  │   │   │   │   ├── SlackAlerter.ts
+  │   │   │   │   ├── EmailAlerter.ts
+  │   │   │   │   └── WebhookAlerter.ts
+  │   │   │   ├── dashboard/
+  │   │   │   │   ├── Dashboard.tsx
+  │   │   │   │   └── LiquidationHistory.tsx
+  │   │   │   ├── config/
+  │   │   │   │   └── bot.config.ts
+  │   │   │   └── utils/
+  │   │   │       ├── healthFactor.ts
+  │   │   │       └── gasOptimization.ts
+  │   │   ├── tests/
+  │   │   │   ├── Monitor.test.ts
+  │   │   │   └── Simulator.test.ts
+  │   │   ├── config/
+  │   │   │   └── .env.example
+  │   │   ├── package.json
+  │   │   ├── tsconfig.json
+  │   │   └── README.md                   # Setup + deployment guide
+  │   │
+  │   └── market-risk-scanner/            # Template 5: Isolated Market Risk Scanner
+  │       ├── src/
+  │       │   ├── index.ts
+  │       │   ├── scanner/
+  │       │   │   ├── RiskScanner.ts
+  │       │   │   ├── OracleAnalyzer.ts
+  │       │   │   ├── CollateralAnalyzer.ts
+  │       │   │   ├── LLTVAnalyzer.ts
+  │       │   │   └── AuditAnalyzer.ts
+  │       │   ├── simulators/
+  │       │   │   ├── LiquidationSimulator.ts
+  │       │   │   └── VolatilityCalculator.ts
+  │       │   ├── apis/
+  │       │   │   ├── chainlinkApi.ts
+  │       │   │   ├── coingeckoApi.ts
+  │       │   │   └── auditDbApi.ts
+  │       │   ├── types/
+  │       │   │   └── riskReport.ts
+  │       │   └── utils/
+  │       │       ├── scoring.ts
+  │       │       └── comparisons.ts
+  │       ├── python/
+  │       │   └── volatility_calculator.py
+  │       ├── tests/
+  │       │   ├── RiskScanner.test.ts
+  │       │   ├── OracleAnalyzer.test.ts
+  │       │   └── LiquidationSimulator.test.ts
+  │       ├── config/
+  │       │   └── .env.example
+  │       ├── package.json
+  │       ├── tsconfig.json
+  │       └── README.md                   # Usage + API docs
+  │
+  ├── /docs
+  │   ├── getting-started.md
+  │   ├── template-guides.md
+  │   └── contributing.md
+  │
+  └── /scripts
+      ├── deploy-all.sh
+      └── test-all.sh
+
+## TEMPLE 1: SIMPLE DASHBOARD (CRITICAL)
+
+**Features:**
+- Fetch ALL live Morpho markets from GraphQL API (https://api.morpho.org/graphql)
+- Display in responsive table: Market pair, APY, Utilization, TVL, LLTV, Chain
+- Connect wallet button (Wagmi + MetaMask)
+- Show user's positions when wallet connected
+- Auto-refresh every 30 seconds
+- Dark mode by default (Tailwind)
+- Chain filter (Ethereum, Base, Arbitrum, Polygon, Optimism)
+- Sort by APY, TVL, Utilization
+- Export to CSV button
+
+**API Query Example:**
+```typescript
+const query = `
+  query GetAllMarkets {
+    markets {
+      marketId
+      chainId
+      collateralAsset { symbol address }
+      loanAsset { symbol address }
+      lltv
+      state { apy utilizationRate }
+      totalSupplied
+      totalBorrowed
+    }
+  }
+`;
+```
+
+**Must be production-ready:** React Query caching, error handling, TypeScript types, responsive design.
+
+---
+
+## TEMPLATE 2: SDK EXAMPLES (CRITICAL)
+
+**Purpose:** Cookbook for every Morpho SDK method with working code.
+
+**Every example must include:**
+1. Type-safe function signature
+2. Detailed comments explaining parameters
+3. Error handling (try/catch)
+4. Gas estimation before execution
+5. Testnet compatibility (sepolia)
+6. Mainnet example usage
+
+**Required Examples:**
+
+```typescript
+// deposit.ts
+/**
+ * Deposit USDC into a WETH market
+ * @param marketId - e.g., "eth-weth-usdc-80"
+ * @param amount - Amount in smallest unit (1 USDC = 1000000)
+ * @param walletAddress - User's wallet address
+ */
+export async function deposit(marketId: string, amount: bigint, walletAddress: string) {
+  // Implementation with SDK
+  const sdk = new MorphoBlueSdk({ chainId: 1 });
+  const market = await sdk.getMarket(marketId);
+  await sdk.approveToken(market.loanAsset.address, amount);
+  const tx = await sdk.deposit({ marketId, asset: market.loanAsset.address, amount });
+  console.log('Deposit TX:', tx.hash);
+}
+
+// withdraw.ts, borrow.ts, repay.ts, createMarket.ts, simulateLiquidation.ts, etc.
+```
+
+**Each file must be tested:** Add test files in `/tests/` that run on Sepolia testnet.
+
+---
+
+## TEMPLATE 3: API WRAPPER (CRITICAL)
+
+**Purpose:** TypeScript wrapper for Morpho GraphQL API with caching + retries.
+
+**Features:**
+- Auto-generated TypeScript types from GraphQL schema
+- Response caching (15s TTL)
+- Automatic retries (3 attempts)
+- Rate limiting (100 req/min)
+- Helper functions: `getMarketApy()`, `getUserPositions()`, `getLiquidations()`, etc.
+- Error handling with typed errors
+
+**Example Usage:**
+```typescript
+import { MorphoApi } from '@morpho-api-wrapper';
+
+const api = new MorphoApi();
+const apy = await api.getMarketApy('eth-weth-usdc-80'); // 4.2%
+const positions = await api.getUserPositions('0x...');
+```
+
+**Must include:** Swagger/OpenAPI docs, Jest tests, TypeScript types.
+
+---
+
+## TEMPLATE 4: LIQUIDATION BOT (PRODUCTION)
+
+**Purpose:** Production liquidation monitoring + execution bot using Morpho SDK Simulation module.
+
+**Features:**
+- Monitor ALL Morpho markets for health factor < 1.0
+- Alert via Slack webhook, Email, or Discord webhook
+- Use SDK Simulation module to test liquidation before executing
+- Bundle multiple liquidations in one transaction (SDK Bundler module)
+- Dashboard showing: Recent liquidations, profits, failed simulations
+- Gas optimization (batch when profitable)
+- Config file (.env.example) for API keys
+
+**Core Logic:**
+```typescript
+// Monitor.ts
+async function monitorMarkets() {
+  const markets = await sdk.getAllMarkets();
+  const unhealthy = markets.filter(m => m.healthFactor < 1.0);
+  
+  for (const market of unhealthy) {
+    const simulation = await sdk.simulateLiquidation(market.marketId);
+    if (simulation.profitable) {
+      await sdk.bundleLiquidations([market]);
+      await alerter.sendSlackAlert(`Liquidated ${market.marketId}`);
+    }
+  }
+}
+```
+
+**Must be:** Battle-tested, production-ready, with error handling + logging.
+
+---
+
+## TEMPLATE 5: MARKET RISK SCANNER (ADVANCED)
+
+**Purpose:** Quantified risk assessment for isolated Morpho markets.
+
+**Input:** Market config JSON (collateral, loan, oracle, LLTV, IRM)
+
+**Output:** Risk report with scores (0-100) for:
+- Oracle Risk (Chainlink quality, aggregator count, update frequency)
+- Collateral Risk (volatility 30d/90d, max drawdown, market cap)
+- LLTV Risk (liquidation buffer, recommendations)
+- Audit Risk (audit firms, issues, bug bounty, formal verification)
+
+**Scoring Formula:**
+overallRiskScore = (oracleScore * 0.25) + (collateralScore * 0.35) + (lltvScore * 0.25) + (auditScore * 0.15)
+
+text
+
+**Data Sources:**
+- Morpho GraphQL API (market data)
+- Chainlink API (oracle metrics)
+- CoinGecko API (collateral volatility)
+- Audit DB (audit reports)
+
+**Simulations:**
+- Liquidation scenarios: -10%, -20%, -25%, -40%, -60% collateral drop
+- Health factor after each scenario
+- Time to liquidation estimate
+
+**Must include:** Python volatility calculator (Pyodide for browser), React UI for report rendering, CSV export.
+
+---
+
+## MAIN README.md (REPO DOCUMENTATION)
+
+```markdown
+# BuildOnMorpho
+
+Production-ready templates for building on Morpho. Choose one and deploy in under 1 hour.
+
+## Templates
+
+| Template | Setup Time | Description |
+|----------|------------|-------------|
+| [Simple Dashboard](./templates/simple-dashboard/) | 1 hour | Data dashboard with markets + positions |
+| [SDK Examples](./templates/sdk-examples/) | 30 min | Working examples for every SDK method |
+| [API Wrapper](./templates/api-wrapper/) | 1 hour | TypeScript wrapper for Morpho GraphQL API |
+| [Liquidation Bot](./templates/liquidation-bot/) | 2 hours | Production liquidation monitoring bot |
+| [Market Risk Scanner](./templates/market-risk-scanner/) | 2 hours | Quantified risk assessment for markets |
+
+## Quick Start
+
+```bash
+# Clone the repo
+git clone https://github.com/yourusername/build-on-morpho
+
+# Deploy a template
+cd templates/simple-dashboard
+npm install
+npm run dev
+```
+
+## Why This Exists
+
+Morpho's SDK and API are powerful, but developers need working examples to integrate quickly. These templates let you copy-paste production code instead of building from scratch.
+
+Perfect for:
+- Developers integrating Morpho into their apps
+- Institutions building custom vaults
+- Teams launching liquidation bots
+- Builders evaluating market risk
+
+## API Reference
+
+- **Morpho GraphQL API:** https://api.morpho.org/graphql
+- **SDK Docs:** https://docs.morpho.org/tools/offchain/sdks/
+- **Blue SDK:** https://docs.morpho.org/tools/offchain/sdks/blue-sdk/
+
+## Contributing
+
+Want to add a template? Open a PR!
+
+## License
+
+MIT — Free to use, modify, and distribute.
+
+## Contact
+
+Built by [Your Name]. DM me on Twitter if you want to collaborate with Morpho.
+
+## Credits
+
+- Morpho Protocol: https://morpho.org
+- Morpho SDK: @morpho-org/morpho-sdk
+- Morpho API: https://docs.morpho.org/tools/offchain/api/
+```
+
+---
+
+## SECURITY REQUIREMENTS
+
+- **No hardcoded secrets** (use .env files)
+- **TypeScript strict mode** (no `any`)
+- **Input validation** (validate all API responses)
+- **Error handling** (try/catch everywhere)
+- **Gas limits** (set max gas for transactions)
+- **Reentrancy protection** (if applicable)
+- **Rate limiting** (API calls max 100/min)
+- **CORS protection** (if backend exposed)
+
+---
+
+## QUALITY REQUIREMENTS
+
+- **All TypeScript must be typed** (no `any`, explicit types)
+- **All functions must have JSDoc comments**
+- **All templates must have README.md** with setup instructions
+- **All templates must be tested** (Jest for backend, Vitest for frontend)
+- **All templates must be deployable** (Vercel for frontend, Render for backend)
+- **Code must follow ESLint + Prettier rules** (add .eslintrc + .prettierrc)
+- **No console.log in production** (use proper logging library)
+
+---
+
+## DEPLOYMENT SCRIPTS
+
+Add `/scripts/deploy-all.sh`:
+```bash
+#!/bin/bash
+echo "Deploying all templates to Vercel..."
+
+cd templates/simple-dashboard && vercel deploy --prod && cd ..
+cd templates/liquidation-bot && vercel deploy --prod && cd ..
+cd templates/market-risk-scanner && vercel deploy --prod && cd ..
+
+echo "All templates deployed!"
+```
+
+---
+
+## TEST SUITE
+
+Add `/scripts/test-all.sh`:
+```bash
+#!/bin/bash
+echo "Running tests for all templates..."
+
+cd templates/sdk-examples && npm test && cd ..
+cd templates/api-wrapper && npm test && cd ..
+cd templates/liquidation-bot && npm test && cd ..
+
+echo "All tests passed!"
+```
+
+---
+
+## FINAL REQUIREMENTS
+
+1. **Everything must work** (test on Sepolia testnet + mainnet)
+2. **Everything must be documented** (README for each template)
+3. **Everything must be clean** (ESLint + Prettier, no warnings)
+4. **Everything must be TypeScript** (strict mode, no `any`)
+5. **Everything must be production-ready** (not tutorial code)
+
+Build this now.
